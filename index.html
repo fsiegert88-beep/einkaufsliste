@@ -108,6 +108,55 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
 }
 .toast button { background: transparent; border: 0; color: var(--bg); font-weight: 700; text-decoration: underline; padding: 6px 8px; }
 @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
+
+/* Reiter Einkaufsliste | Vorrat */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font-weight: 700; padding: 10px 8px; border-radius: 10px; min-height: 44px; }
+.tabs button.on { background: var(--accent); color: var(--accent-ink); }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 12px; line-height: 20px; }
+.view { display: flex; flex-direction: column; gap: 18px; }
+/* Vorrat */
+.orte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.orte button { border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; padding: 9px 4px; font-weight: 700; font-size: 15px; min-height: 44px; }
+.orte button.on { border-color: var(--accent); color: var(--accent); }
+.orte small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.tkextra { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; margin-top: -10px; }
+.tkextra label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+.tkextra input, .edit input { font: inherit; font-size: 15px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); min-width: 0; width: 100%; }
+.vitem { display: flex; align-items: center; gap: 10px; padding: 9px 8px 9px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.vitem:first-child { border-top: 0; }
+.vitem .name { flex: 1 1 120px; }
+.vitem .meta { display: block; font-size: 13px; color: var(--muted); }
+.vitem .meta.old { color: var(--danger); font-weight: 700; }
+.state { display: flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; flex: none; }
+.state button { border: 0; background: transparent; color: var(--muted); padding: 0 11px; min-height: 40px; font-weight: 700; font-size: 14px; }
+.state button + button { border-left: 1.5px solid var(--line); }
+.state button.on.da { background: var(--accent); color: var(--accent-ink); }
+.state button.on.knapp { background: #e0a800; color: #241a00; }
+.state button.on.leer { background: var(--danger); color: #fff; }
+.qty { display: flex; align-items: center; gap: 4px; flex: none; }
+.qty button { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent; color: var(--fg); font-size: 20px; font-weight: 700; line-height: 1; }
+.qty span { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vitem.zero .name { color: var(--muted); }
+.vitem.tk .name { flex-basis: 100%; }
+.ctrls { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.tolist { border: 0; border-radius: 10px; padding: 9px 12px; background: var(--sugg); color: var(--sugg-ink); border: 1px solid var(--sugg-line); font-weight: 700; font-size: 14px; }
+.onlist { font-size: 12px; color: var(--accent); white-space: nowrap; }
+.edit { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; align-items: end; padding-top: 4px; }
+.edit label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+.iconbtn { border: 0; background: transparent; color: var(--muted); width: 40px; height: 40px; border-radius: 10px; font-size: 17px; flex: none; }
+
+/* Dashboard-Look (nur mit ?ansicht=dashboard, z. B. im Lenovo-Wandtablet) */
+:root[data-theme="dash"] {
+  --bg: #111a28; --surface: #0d1522; --fg: #eef3fa; --muted: #9fb0c6; --line: #1f2c40;
+  --accent: #7cc4ff; --accent-ink: #0b1220; --sugg: #ffc23d1f; --sugg-line: #ffc23d55; --sugg-ink: #ffd98a; --danger: #ff6b5b;
+  --display: "Plus Jakarta Sans", system-ui, sans-serif; --body: "Plus Jakarta Sans", system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="dash"] body { padding-block: 14px 32px; font-size: 16px; }
+:root[data-theme="dash"] .wrap { max-width: none; }
+:root[data-theme="dash"] h1 { font-size: 24px; }
+:root[data-theme="dash"] .list, :root[data-theme="dash"] .tabs { border-radius: 16px; }
 </style>
 
 <div class="wrap">
@@ -116,6 +165,12 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
     <span class="count"><span class="sync" id="sync"></span><span id="count">Verbinde…</span></span>
   </header>
 
+  <nav class="tabs" id="tabs">
+    <button type="button" data-view="liste" class="on">Einkaufsliste</button>
+    <button type="button" data-view="vorrat">Vorrat<span class="badge" id="vBadge" hidden></span></button>
+  </nav>
+
+  <div class="view" id="viewListe">
   <form class="add" id="addForm" autocomplete="off">
     <input id="addInput" list="known" placeholder="Was brauchen wir? z. B. Milch" aria-label="Artikel hinzufügen" enterkeyhint="done">
     <datalist id="known"></datalist>
@@ -137,6 +192,22 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
   </div>
 
   <footer id="foot">Abhaken = gekauft · × = ohne Kauf entfernen. Die Liste lernt aus jedem Kauf.</footer>
+  </div>
+
+  <div class="view" id="viewVorrat" hidden>
+    <div class="orte" id="orte"></div>
+    <form class="add" id="vAddForm" autocomplete="off">
+      <input id="vName" list="known" placeholder="Neu im Vorrat, z. B. Butter" aria-label="Artikel zum Vorrat hinzufügen" enterkeyhint="done">
+      <button class="btn" id="vAddBtn" type="submit">Hinzufügen</button>
+    </form>
+    <div class="tkextra" id="tkExtra" hidden>
+      <label>Anzahl<input id="vMenge" type="number" min="0" value="1" inputmode="numeric"></label>
+      <label>Fach<input id="vFach" placeholder="z. B. 2"></label>
+      <label>Eingefroren am<input id="vDatum" type="date"></label>
+    </div>
+    <div id="vorratArea"></div>
+    <footer id="vFoot"></footer>
+  </div>
 </div>
 <div class="toast" id="toast" hidden><span id="toastText"></span><button id="toastUndo" type="button">Rückgängig</button></div>
 
@@ -305,10 +376,15 @@ async function bought(it) {
     await col("items").doc(it.id).delete();
     await col("stats").doc(it.key).set(s);
   } catch (e) { showToast("Konnte nicht speichern. Bitte nochmal versuchen."); return; }
+  // Vorrat: gekaufter Artikel ist wieder "da" (Kühlschrank/Haushalt; Gefrierschrank zählt man selbst)
+  const refilled = vorrat.filter(v => v.key === it.key && v.ort !== "tk" && v.status && v.status !== "da")
+    .map(v => ({ id: v.id, status: v.status }));
+  for (const r of refilled) { try { await col("vorrat").doc(r.id).update({ status: "da" }); } catch (e) {} }
   const restore = { ...it }; delete restore.id;
   showToast(it.name + " gekauft", async () => {
     await col("items").doc(it.id).set(restore);
     if (prev) await col("stats").doc(it.key).set(prev); else await col("stats").doc(it.key).delete();
+    for (const r of refilled) { try { await col("vorrat").doc(r.id).update({ status: r.status }); } catch (e) {} }
   });
 }
 
@@ -364,10 +440,11 @@ const firebaseConfig = {
 };
 // Welche Liste geöffnet wird, steht im Link (?liste=CODE). Wer den Link kennt, kann mitschreiben.
 // Merkt sich den Code, damit das Homescreen-Symbol (startet ohne #) dieselbe Liste öffnet.
-let LIST_ID = (new URLSearchParams(location.search).get("liste") || "").replace(/[^A-Za-z0-9]/g, "");
+const PARAMS = new URLSearchParams(location.search);
+let LIST_ID = (PARAMS.get("liste") || "").replace(/[^A-Za-z0-9]/g, "");
 try {
   if (LIST_ID.length >= 10) localStorage.setItem("listId", LIST_ID);
-  else { LIST_ID = localStorage.getItem("listId") || ""; if (LIST_ID) history.replaceState(null, "", "?liste=" + LIST_ID); }
+  else { LIST_ID = localStorage.getItem("listId") || ""; if (LIST_ID) { PARAMS.set("liste", LIST_ID); history.replaceState(null, "", "?" + PARAMS.toString()); } }
 } catch (e) {}
 function col(name) { return db.collection("listen").doc(LIST_ID).collection(name); }
 
@@ -388,5 +465,187 @@ function col(name) { return db.collection("listen").doc(LIST_ID).collection(name
     stats = new Map(snap.docs.map(d => [d.id, d.data()]));
     statsReady = true; render();
   }, () => {});
+  col("vorrat").onSnapshot(snap => {
+    vorrat = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    vorratReady = true; vorratError = ""; renderVorrat();
+  }, (e) => {
+    vorratError = (e && e.code === "permission-denied")
+      ? "Der Vorrat ist in der Datenbank noch nicht freigegeben (Firebase-Regeln). Die Einkaufsliste funktioniert normal."
+      : "Die Verbindung zum Vorrat ist abgebrochen. Seite neu laden.";
+    renderVorrat();
+  });
 })();
+
+// ==== Vorrat: Kühlschrank / Haushaltsschrank / Gefrierschrank ====
+// Daten: listen/<LIST_ID>/vorrat/<id> = { name, key, ort: "kuehl"|"haushalt"|"tk", status: "da"|"knapp"|"leer", added,
+//        nur Gefrierschrank: menge, fach, datum (ms) }
+var vorrat = [], vorratReady = false, vorratError = "";
+const ORTE = [["kuehl", "Kühlschrank"], ["haushalt", "Haushalt"], ["tk", "Gefrierschrank"]];
+const WEEK = 7 * DAY, ALT_WOCHEN = 10;
+let view = "liste", ort = "kuehl", editId = null;
+try { view = localStorage.getItem("view") === "vorrat" ? "vorrat" : "liste"; ort = localStorage.getItem("ort") || "kuehl"; } catch (e) {}
+if (!ORTE.some(o => o[0] === ort)) ort = "kuehl";
+
+if (PARAMS.get("ansicht") === "dashboard") {
+  document.documentElement.dataset.theme = "dash";
+  const l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap";
+  document.head.appendChild(l);
+}
+
+function setView(v) {
+  view = v; try { localStorage.setItem("view", v); } catch (e) {}
+  $("viewListe").hidden = v !== "liste"; $("viewVorrat").hidden = v !== "vorrat";
+  for (const b of $("tabs").querySelectorAll("button")) b.classList.toggle("on", b.dataset.view === v);
+  renderVorrat();
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.view); });
+$("orte").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  ort = b.dataset.ort; editId = null; try { localStorage.setItem("ort", ort); } catch (er) {}
+  renderVorrat();
+});
+const isoDay = ms => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const parseDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12).getTime() : null; };
+const onList = key => items.some(i => i.key === key);
+const needs = v => v.ort === "tk" ? (v.menge || 0) <= 0 : (v.status === "knapp" || v.status === "leer");
+
+function renderVorrat() {
+  // Badge am Reiter: was knapp/leer ist
+  const n = vorrat.filter(needs).length;
+  $("vBadge").hidden = n === 0; $("vBadge").textContent = n;
+  if (view !== "vorrat") return;
+  $("orte").replaceChildren(...ORTE.map(([k, label]) => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.ort = k; b.className = k === ort ? "on" : "";
+    const cnt = vorrat.filter(v => v.ort === k).length, need = vorrat.filter(v => v.ort === k && needs(v)).length;
+    b.textContent = label;
+    const s = document.createElement("small"); s.textContent = cnt ? (need ? need + " fehlt · " : "") + cnt + " Artikel" : "leer";
+    b.appendChild(s); return b;
+  }));
+  $("tkExtra").hidden = ort !== "tk";
+  if (ort === "tk" && !$("vDatum").value) $("vDatum").value = isoDay(Date.now());
+  $("vName").placeholder = ort === "tk" ? "Neu eingefroren, z. B. Hackfleisch" : "Neu im Vorrat, z. B. Butter";
+  $("vFoot").textContent = ort === "tk"
+    ? "−/+ = Anzahl · Älteste zuerst, ab " + ALT_WOCHEN + " Wochen rot · ✎ = Fach und Datum ändern"
+    : "Knapp oder leer setzt den Artikel auf die Einkaufsliste. Abhaken beim Einkauf macht ihn wieder „da“.";
+  const area = $("vorratArea");
+  if (vorratError) { const d = document.createElement("div"); d.className = "notice"; d.textContent = vorratError; area.replaceChildren(d); return; }
+  if (!vorratReady) { area.innerHTML = '<div class="empty"><strong>Vorrat wird geladen</strong></div>'; return; }
+  let list = vorrat.filter(v => v.ort === ort);
+  if (!list.length) {
+    area.innerHTML = '<div class="empty"><strong>Noch nichts eingetragen</strong>Oben Artikel eintragen, die ihr hier immer habt.</div>';
+    return;
+  }
+  if (ort === "tk") list.sort((a, b) => (a.datum || 9e15) - (b.datum || 9e15) || a.name.localeCompare(b.name, "de"));
+  else list.sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const ul = document.createElement("ul"); ul.className = "list";
+  for (const v of list) ul.appendChild(ort === "tk" ? tkRow(v) : stateRow(v));
+  area.replaceChildren(ul);
+}
+
+function stateRow(v) {
+  const li = document.createElement("li"); li.className = "vitem";
+  const nm = document.createElement("span"); nm.className = "name"; nm.textContent = v.name;
+  if (v.status !== "da" && onList(v.key)) { const m = document.createElement("span"); m.className = "meta"; m.textContent = "steht auf der Einkaufsliste"; nm.appendChild(m); }
+  const st = document.createElement("div"); st.className = "state";
+  for (const [k, label] of [["da", "da"], ["knapp", "knapp"], ["leer", "leer"]]) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+    b.className = k + ((v.status || "da") === k ? " on" : "");
+    b.setAttribute("aria-pressed", (v.status || "da") === k);
+    b.onclick = () => setStatus(v, k);
+    st.appendChild(b);
+  }
+  li.append(nm, st, delBtn(v)); return li;
+}
+
+function tkRow(v) {
+  const li = document.createElement("li"); li.className = "vitem tk" + ((v.menge || 0) <= 0 ? " zero" : "");
+  const nm = document.createElement("span"); nm.className = "name"; nm.textContent = v.name;
+  const meta = document.createElement("span"); meta.className = "meta";
+  const parts = [];
+  if (v.fach) parts.push("Fach " + v.fach);
+  if (v.datum) {
+    const w = Math.floor((Date.now() - v.datum) / WEEK);
+    parts.push("eingefroren " + new Date(v.datum).toLocaleDateString("de-DE", { day: "numeric", month: "numeric", year: "2-digit" }) + " · " + (w < 1 ? "diese Woche" : w === 1 ? "1 Woche" : w + " Wochen"));
+    if (w >= ALT_WOCHEN) meta.classList.add("old");
+  }
+  meta.textContent = parts.join(" · ") || "ohne Datum";
+  nm.appendChild(meta);
+  const q = document.createElement("div"); q.className = "qty";
+  const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", v.name + " eins weniger");
+  minus.onclick = () => setMenge(v, (v.menge || 0) - 1);
+  const val = document.createElement("span"); val.textContent = v.menge || 0;
+  const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", v.name + " eins mehr");
+  plus.onclick = () => setMenge(v, (v.menge || 0) + 1);
+  q.append(minus, val, plus);
+  const ed = document.createElement("button"); ed.type = "button"; ed.className = "iconbtn"; ed.textContent = "✎"; ed.setAttribute("aria-label", v.name + " bearbeiten");
+  ed.onclick = () => { editId = editId === v.id ? null : v.id; renderVorrat(); };
+  li.append(nm);
+  const ctrls = document.createElement("div"); ctrls.className = "ctrls";
+  if ((v.menge || 0) <= 0) {
+    if (onList(v.key)) { const s = document.createElement("span"); s.className = "onlist"; s.textContent = "auf der Liste ✓"; ctrls.appendChild(s); }
+    else { const t = document.createElement("button"); t.type = "button"; t.className = "tolist"; t.textContent = "auf die Liste"; t.onclick = () => addItem(v.name, false).then(() => showToast(v.name + " steht auf der Einkaufsliste")); ctrls.appendChild(t); }
+  }
+  ctrls.append(q, ed, delBtn(v)); li.appendChild(ctrls);
+  if (editId === v.id) {
+    const f = document.createElement("div"); f.className = "edit";
+    f.innerHTML = '<label>Fach<input class="eFach"></label><label>Eingefroren am<input class="eDatum" type="date"></label>';
+    f.querySelector(".eFach").value = v.fach || ""; f.querySelector(".eDatum").value = v.datum ? isoDay(v.datum) : "";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn"; ok.textContent = "Speichern";
+    ok.onclick = async () => {
+      const upd = { fach: f.querySelector(".eFach").value.trim().slice(0, 20), datum: parseDay(f.querySelector(".eDatum").value) };
+      editId = null;
+      try { await col("vorrat").doc(v.id).update(upd); } catch (e) { showToast("Konnte nicht speichern."); }
+    };
+    f.appendChild(ok); li.appendChild(f);
+  }
+  return li;
+}
+
+function delBtn(v) {
+  const del = document.createElement("button"); del.className = "del"; del.type = "button"; del.textContent = "×";
+  del.setAttribute("aria-label", v.name + " aus dem Vorrat löschen");
+  del.onclick = async () => {
+    const restore = { ...v }; delete restore.id;
+    try { await col("vorrat").doc(v.id).delete(); } catch (e) { showToast("Konnte nicht löschen."); return; }
+    showToast(v.name + " aus dem Vorrat gelöscht", () => col("vorrat").doc(v.id).set(restore));
+  };
+  return del;
+}
+
+async function setStatus(v, status) {
+  if ((v.status || "da") === status) return;
+  try { await col("vorrat").doc(v.id).update({ status }); } catch (e) { showToast("Konnte nicht speichern."); return; }
+  if (status !== "da" && !onList(v.key)) { await addItem(v.name, false); showToast(v.name + " steht jetzt auf der Einkaufsliste"); }
+}
+
+async function setMenge(v, menge) {
+  menge = Math.max(0, Math.min(99, menge));
+  if (menge === (v.menge || 0)) return;
+  try { await col("vorrat").doc(v.id).update({ menge }); } catch (e) { showToast("Konnte nicht speichern."); }
+}
+
+$("vAddForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) return;
+  const name = $("vName").value.trim().replace(/\s+/g, " ").slice(0, 120);
+  if (!name) return;
+  const key = keyOf(name);
+  if (ort !== "tk" && vorrat.some(v => v.ort === ort && v.key === key)) { showToast(name + " ist schon im Vorrat"); return; }
+  const doc = { name, key, ort, status: "da", added: Date.now() };
+  if (ort === "tk") {
+    doc.menge = Math.max(0, Math.min(99, parseInt($("vMenge").value, 10) || 1));
+    doc.fach = $("vFach").value.trim().slice(0, 20);
+    doc.datum = parseDay($("vDatum").value) || Date.now();
+  }
+  $("vName").value = "";
+  try { await col("vorrat").add(doc); } catch (err) { showToast("Konnte nicht speichern."); return; }
+  if (ort === "tk") { $("vMenge").value = 1; }
+  $("vName").focus();
+});
+
+// Liste neu gezeichnet -> Vorrat-Hinweise ("steht auf der Liste") mitziehen
+const _render = render;
+render = function () { _render(); renderVorrat(); };
+setView(view);
 </script>
